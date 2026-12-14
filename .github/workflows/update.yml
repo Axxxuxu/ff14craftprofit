@@ -1,4 +1,4 @@
-# 每 6 小时自动拉一次四个大区的价格数据，重新生成网页并发布到 GitHub Pages。
+# 每 6 小时自动拉一次国服全服（合区后 28 个服）的价格数据，重新生成网页并发布到 GitHub Pages。
 # 数据不存进仓库（避免仓库越来越大），每次直接随网页一起发布。
 name: 更新价格并发布网页
 
@@ -39,17 +39,14 @@ jobs:
           path: gamedata
           key: gamedata-${{ steps.week.outputs.id }}
 
-      - name: 拉取四个大区的价格（同时进行）
+      - name: 拉取全服价格
         run: |
-          for dc in 陆行鸟 莫古力 猫小胖 豆豆柴; do
-            python build_data.py "$dc" > "build_$dc.log" 2>&1 &
-          done
-          wait || true
-          for f in build_*.log; do echo "== $f"; grep -v "重试" "$f" | tail -n 3; done
+          python build_data.py > build.log 2>&1 || true
+          grep -v "重试" build.log | tail -n 40
           ls -la data
 
-      - name: 检查至少有一个大区成功
-        run: ls data/*.js
+      - name: 检查数据生成成功
+        run: ls data/全服.js
 
       - name: 组装网页
         run: |

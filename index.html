@@ -63,11 +63,16 @@
     padding: 7px 16px; border-radius: 999px; cursor: pointer; font: inherit;
   }
   .tab.on { background: var(--ink); color: var(--panel); border-color: var(--ink); }
-  .worldbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: -4px 0 12px; font-size: 13px; color: var(--muted); }
+  .worldbar {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 16px 0 12px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow);
+    padding: 10px 14px; font-size: 13px; color: var(--muted);
+  }
   .worldbar[hidden] { display: none; }
+  .worldbar label { font-size: 16px; font-weight: bold; color: var(--ink); }
   .worldbar select {
-    font: inherit; font-size: 14px; color: var(--ink); background: var(--panel);
-    border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; cursor: pointer;
+    font: inherit; font-size: 16px; font-weight: bold; color: var(--ink); background: var(--panel);
+    border: 2px solid var(--accent); border-radius: 8px; padding: 5px 10px; cursor: pointer;
   }
   .worldbar select.on { border-color: var(--accent); color: var(--accent); font-weight: bold; }
 
@@ -235,18 +240,19 @@
       <li>价格来自玩家共享的 Universalis，要有人用插件看过交易板才会更新。冷门的服、冷门的东西，数据可能是<b>几天前的</b>，卡片上会标出“数据 X 天前”。</li>
       <li>售价和每天卖出数量按<b>最近 15 天</b>的成交算，只是参考，不保证一定卖得掉、卖得到这个价。</li>
       <li>很多人看同一份推荐，可能会<b>一起去搓同一样东西</b>，价格会被压低、材料会被买空，建议别一次做太多。</li>
-      <li>上面选了“我的服”以后，卖价按你的服算；材料成本按整个大区最便宜的算，<b>需要跨服去买</b>。</li>
+      <li>上面选了“我的服”以后，卖价按你的服算；材料成本按全服 28 个服里最便宜的算，<b>需要跨服去买</b>。</li>
       <li>本网站只是个人做的参考工具，和官方无关，不收集任何个人信息。</li>
     </ol>
     <h3>更新记录</h3>
     <ul class="log">
-      <li><span class="d">11-14</span><span>新增“今天搬什么”：找出同一个大区里，别的服挂得便宜、你的服卖得上价的东西。</span></li>
-      <li><span class="d">11-14</span><span>新增“购物清单”：每个配方旁边点一下，实时查四个大区的挂单，告诉你先去哪个服、再去哪个服买材料。</span></li>
-      <li><span class="d">11-14</span><span>新增“我的服”：大区下面可以选具体服务器，卖价和销量按你的服算。</span></li>
+      <li><span class="d">12-14</span><span>国服合区：不再分四个大区，价格、销量、购物清单和搬砖都按全服 28 个服算；“我的服”可以直接选 28 个服里的任意一个。</span></li>
+      <li><span class="d">11-14</span><span>新增“今天搬什么”：找出别的服挂得便宜、你的服卖得上价的东西。</span></li>
+      <li><span class="d">11-14</span><span>新增“购物清单”：每个配方旁边点一下，实时查挂单，告诉你先去哪个服、再去哪个服买材料。</span></li>
+      <li><span class="d">11-14</span><span>新增“我的服”：可以选具体服务器，卖价和销量按你的服算。</span></li>
       <li><span class="d">11-14</span><span>售价和每天卖出数量改成按最近 15 天的成交算（原来是 30 天），更贴近现在的行情。</span></li>
       <li><span class="d">11-14</span><span>新增打开网站时的注意事项弹窗。</span></li>
       <li><span class="d">11-14</span><span>新增“今天挖什么”：给采矿、园艺推荐好挖又值钱的东西。</span></li>
-      <li><span class="d">11-14</span><span>网站上线：四个大区都能选，每 6 小时自动更新一次。</span></li>
+      <li><span class="d">11-14</span><span>网站上线：每 6 小时自动更新一次。</span></li>
     </ul>
     <div class="foot">
       <label class="check"><input type="checkbox" id="noticeSkip"> 以后不再自动弹出</label>
@@ -278,9 +284,8 @@
     <button data-mode="arb">🚚 今天搬什么<small>服与服之间搬砖</small></button>
   </nav>
 
-  <nav class="tabs" id="dcTabs"></nav>
   <div class="worldbar" id="worldBar" hidden>
-    <label for="world">我的服：</label>
+    <label for="world">🏠 我的服</label>
     <select id="world"></select>
     <span id="worldHint"></span>
   </div>
@@ -296,10 +301,6 @@
     <div class="frow gather-only">
       <label class="k">单价至少</label>
       <span id="fMinPrice"></span>
-    </div>
-    <div class="frow arb-only">
-      <label class="k">去哪个大区买</label>
-      <span id="fArbBuy"></span>
     </div>
     <div class="frow arb-only">
       <label class="k">每个至少赚</label>
@@ -334,14 +335,14 @@
     · <button class="help-link" id="noticeOpen">查看注意事项</button><br>
     · 价格和销量来自玩家共享的 <a href="https://universalis.app" target="_blank" rel="noopener">Universalis</a>，数据靠玩家上传，可能有延迟，下手前请在游戏里市场板确认。<br>
     · 售价 = 最近 <span class="days">15</span> 天成交价的中位数；如果现在有人挂得更低，按更低的算。“每天卖出”= 最近 <span class="days">15</span> 天平均每天卖出多少个。<br>
-    <span class="not-arb">· 选了“我的服”以后，售价、销量、在卖数量都按你那个服算（雇员只能在自己的服挂单）；材料成本还是按整个大区最便宜的算（买材料可以跨服）。你的服最近没人买的东西不会显示。<span class="craft-only">能做高品质（HQ）的按 HQ 成交算。</span><span class="gather-only">采集物按普通品质算。</span><br></span>
+    <span class="not-arb">· 选了“我的服”以后，售价、销量、在卖数量都按你那个服算（雇员只能在自己的服挂单）；材料成本还是按全服最便宜的算（买材料可以跨服）。你的服最近没人买的东西不会显示。<span class="craft-only">能做高品质（HQ）的按 HQ 成交算。</span><span class="gather-only">采集物按普通品质算。</span><br></span>
     <span class="craft-only">· 材料成本按“做 3 次”的量，从最便宜的挂单开始买够计算，避免被个别超低价挂单误导。<br>
     · 单件利润已扣除 5% 市场税。“市场缺货”表示目前没人在卖，可能是稀缺货。</span>
     <span class="gather-only">· “每天成交额”= 单价 × 每天卖出数量，代表这个东西的市场有多大。“库存紧张”= 市场上在卖的数量不到一天的销量。<br>
     · 采集等级和地点来自游戏数据，同一物品有多个采集点时只列出前几个。</span>
-    <span class="arb-only">· 搬砖 = 在同一个大区里，从挂得便宜的服买进，拿到你的服挂出去卖。默认只在本大区里找；也可以在“去哪个大区买”里选别的大区，或者四个大区一起看（去别的大区买要超域旅行）。<br>
+    <span class="arb-only">· 搬砖 = 从挂得便宜的服买进，拿到你的服挂出去卖。全服 28 个服一起比。<br>
     · 卖价 = 你的服最近 15 天成交价的中位数；如果你的服现在有人挂得更低，按更低的算。差价已经扣掉买的 5% 税和卖的 5% 税。<br>
-    · “每天能赚”= 每个差价 × 每天能卖出的数量（不超过便宜挂单的数量）。没选“我的服”时，显示整个大区里差价最大的两个服。<br>
+    · “每天能赚”= 每个差价 × 每天能卖出的数量（不超过便宜挂单的数量）。没选“我的服”时，显示全服里差价最大的两个服。<br>
     · 搬过来的东西要挂单等人买，卖出去需要时间；你的服在卖的数量多，说明竞争大。</span>
   </footer>
 </div>
@@ -349,7 +350,8 @@
 <script>
 (() => {
   'use strict';
-  const DCS = ['陆行鸟', '莫古力', '猫小胖', '豆豆柴'];
+  // 国服合区后市场互通：只有一份全服数据（data/全服.js），不再分大区
+  const DATA = '全服';
   const JOBS = ['全部', '木工', '锻冶', '铸甲', '雕金', '制革', '裁缝', '炼金', '烹调'];
   const RATIOS = [0.05, 0.1, 0.2, 0.3, 0.5];
   const VELS = [0, 0.5, 1, 3, 10];
@@ -373,8 +375,11 @@
     get(k, d) { try { const v = localStorage.getItem('craft.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('craft.' + k, JSON.stringify(v)); } catch (e) {} },
   };
+  // 以前每个大区各记一个“我的服”：合区后只留一个，优先用以前当前大区选的那个
+  const oldWorlds = store.get('worlds', {});
   const S = {
-    dc: store.get('dc', '猫小胖'),
+    dc: DATA,
+    world: store.get('world', oldWorlds[store.get('dc', '')] || Object.values(oldWorlds).find(Boolean) || ''),
     ratio: store.get('ratio', 0.1),
     vel: store.get('vel', 1),
     job: store.get('job', '全部'),
@@ -392,8 +397,6 @@
     aVel: store.get('aVel', 1),
     aMin: store.get('aMin', 1000),
     aSort: store.get('aSort', 'daily'),
-    aBuy: store.get('aBuy', 'same'),   // same = 本大区；或某个大区名；all = 四个大区都看
-    worlds: store.get('worlds', {}),   // 每个大区各记一个“我的服”
     shown: PAGE,
   };
   const SUB = {
@@ -442,14 +445,6 @@
     });
   }
   function drawControls() {
-    const tabs = $('dcTabs'); tabs.innerHTML = '';
-    DCS.forEach(dc => {
-      const b = document.createElement('button');
-      b.className = 'tab' + (dc === S.dc ? ' on' : '');
-      b.textContent = dc;
-      b.onclick = () => set('dc', dc);
-      tabs.appendChild(b);
-    });
     const g = S.mode === 'gather', a = S.mode === 'arb';
     document.body.className = 'mode-' + S.mode;
     $('h1Word').textContent = H1[S.mode];
@@ -457,8 +452,6 @@
     [...$('modeTabs').children].forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode));
     chips($('fRatio'), RATIOS.map(r => [r, pct(r)]), S.ratio, v => set('ratio', v));
     chips($('fMinPrice'), G_PRICES.map(p => [p, p === 0 ? '不限' : fmt(p) + ' 金']), S.gMinPrice, v => set('gMinPrice', v));
-    chips($('fArbBuy'), [['same', `本大区（${S.dc}）`], ...DCS.filter(x => x !== S.dc).map(x => [x, x]), ['all', '四个大区都看']],
-      S.aBuy === S.dc ? 'same' : S.aBuy, v => set('aBuy', v));
     chips($('fArbMin'), A_MINS.map(p => [p, p === 0 ? '不限' : fmt(p) + ' 金']), S.aMin, v => set('aMin', v));
     const velKey = a ? 'aVel' : g ? 'gVel' : 'vel';
     chips($('fVel'), VELS.map(v => [v, v === 0 ? '不限' : v + ' 个']), S[velKey], v => set(velKey, v));
@@ -483,8 +476,7 @@
     const velTxt = v => v === 0 ? '每天卖出不限' : `每天 ≥ ${v} 个`;
     let parts;
     if (S.mode === 'arb') {
-      const buy = S.aBuy === 'same' || S.aBuy === S.dc ? '本大区买' : S.aBuy === 'all' ? '四个大区买' : S.aBuy + '买';
-      parts = [buy, S.aMin ? `每个 ≥ ${fmt(S.aMin)} 金` : '差价不限', velTxt(S.aVel), '按' + lab(A_SORTS, S.aSort)];
+      parts = [S.aMin ? `每个 ≥ ${fmt(S.aMin)} 金` : '差价不限', velTxt(S.aVel), '按' + lab(A_SORTS, S.aSort)];
     } else if (S.mode === 'gather') {
       parts = [S.gMinPrice ? `单价 ≥ ${fmt(S.gMinPrice)} 金` : '单价不限', velTxt(S.gVel),
         S.gJob === '全部' ? '采矿和园艺' : S.gJob, '按' + lab(G_SORTS, S.gSort)];
@@ -505,9 +497,8 @@
 
   function set(k, v) {
     S[k] = v; store.set(k, v); S.shown = PAGE;
-    if (k === 'dc') $('worldBar').hidden = true;  // 新大区的数据加载好之前先藏起来，免得显示上一个大区的服
     drawControls();
-    if (k === 'dc') load(); else render();
+    render();
   }
   [...$('modeTabs').children].forEach(b => b.onclick = () => set('mode', b.dataset.mode));
   $('fEasy').onchange = e => set('easy', e.target.checked);
@@ -523,13 +514,13 @@
       // 平时每 10 分钟换一次地址，避免浏览器一直用旧数据；fresh = 强制拿最新的
       s.src = src + '?t=' + (fresh ? Date.now() : Math.floor(Date.now() / 600000));
       s.onload = ok;
-      s.onerror = () => fail(new Error('还没有这个大区的数据'));
+      s.onerror = () => fail(new Error('还没有全服的数据，等下一次自动更新后就有了'));
       document.head.appendChild(s);
     });
   }
 
   async function load() {
-    $('list').innerHTML = '<div class="empty">正在加载 ' + esc(S.dc) + ' 的数据…</div>';
+    $('list').innerHTML = '<div class="empty">正在加载全服的数据…</div>';
     try {
       if (!cache[S.dc]) {
         const want = S.dc;
@@ -553,7 +544,7 @@
 
   // ---------- 我的服 ----------
   const curWorld = () => {
-    const d = cache[S.dc], w = S.worlds[S.dc];
+    const d = cache[S.dc], w = S.world;
     return d && d.world && w && d.world[w] ? w : '';
   };
   // 选了服：把卖价、销量等换成那个服的数据；这个服最近没人买就返回 null
@@ -575,15 +566,15 @@
     if (!d || !d.worlds || !d.worlds.length) { bar.hidden = true; sel.innerHTML = ''; return; }
     bar.hidden = false;
     const w = curWorld();
-    sel.innerHTML = '<option value="">整个大区</option>' +
+    sel.innerHTML = '<option value="">全服</option>' +
       d.worlds.map(n => `<option value="${esc(n)}"${n === w ? ' selected' : ''}>${esc(n)}</option>`).join('');
     sel.classList.toggle('on', !!w);
     $('worldHint').textContent = S.mode === 'arb'
-      ? (w ? '从别的服买进，拿到 ' + w + ' 卖' : '选你雇员所在的服；不选就显示整个大区里差价最大的两个服')
-      : w ? '卖价和销量按 ' + w + ' 算，材料按整个大区最便宜的算' : '选你雇员所在的服，看你那里卖不卖得动';
+      ? (w ? '从别的服买进，拿到 ' + w + ' 卖' : '选你雇员所在的服；不选就显示全服里差价最大的两个服')
+      : w ? '卖价和销量按 ' + w + ' 算，材料按全服最便宜的算' : '选你雇员所在的服，看你那里卖不卖得动';
   }
   $('world').onchange = e => {
-    S.worlds[S.dc] = e.target.value; store.set('worlds', S.worlds); S.shown = PAGE;
+    S.world = e.target.value; store.set('world', S.world); S.shown = PAGE;
     drawWorld(); render();
   };
 
@@ -699,25 +690,19 @@
 
   // ---------- 今天搬什么（服与服之间搬砖） ----------
   // 数据：d.arb = [[物品ID, 是否HQ, {服: [最便宜几单[[单价,数量]], 15天成交价中位数, 15天成交次数, 每天卖出, 最近成交, 在卖数量, 挂单最近看到]}]]
-  // 服 → 所在大区
-  function worldDc(d) {
-    const m = {};
-    Object.entries(d.dcWorlds || { [S.dc]: d.worlds || [] }).forEach(([dc, ws]) => ws.forEach(w => m[w] = dc));
-    return m;
-  }
-  function arbEval([item, hq, W], home, wdc, buyOk) {
+  function arbEval([item, hq, W], home) {
     let best = null;
-    (home ? [home] : Object.keys(W).filter(w => wdc[w] === S.dc)).forEach(H => {
+    (home ? [home] : Object.keys(W)).forEach(H => {
       const h = W[H];
       if (!h || h[2] < 3 || !h[1]) return;          // 你的服最近 15 天成交不到 3 次：不算（太少容易被个别高价成交误导）
       const sell = h[0].length ? Math.min(h[1], h[0][0][0]) : h[1]; // 你的服有人挂得更低，就得跟着降价
-      // 防刷单：拿大区里其他服的成交价当参考，你的服卖价比参考高出 4 倍以上，多半是个别人刷出来的异常成交
+      // 防刷单：拿其他服的成交价当参考，你的服卖价比参考高出 4 倍以上，多半是个别人刷出来的异常成交
       const ref = [];
       Object.keys(W).forEach(o => { if (o !== H && W[o][1] && W[o][2] > 0) for (let k = 0; k < W[o][2]; k++) ref.push(W[o][1]); });
       ref.sort((a, b) => a - b);
       if (ref.length >= 2 && sell > ref[ref.length >> 1] * 4) return;
       Object.keys(W).forEach(B => {
-        if (B === H || !W[B][0].length || !buyOk(wdc[B])) return;
+        if (B === H || !W[B][0].length) return;
         const buy = W[B][0][0][0];
         const profit = sell * 0.95 - buy * 1.05;
         if (profit <= 0) return;
@@ -725,7 +710,7 @@
         const units = W[B][0].filter(([p]) => p * 1.05 < sell * 0.95).reduce((s, [, q]) => s + q, 0);
         const daily = profit * Math.min(h[3], units);
         if (!best || profit > best.profit) {
-          best = { item, hq, home: H, src: B, srcDc: wdc[B], sell, buy, profit, ratio: profit / (buy * 1.05), vel: h[3],
+          best = { item, hq, home: H, src: B, sell, buy, profit, ratio: profit / (buy * 1.05), vel: h[3],
             cnt: h[2], last: h[4], homeOnSale: h[5], units, daily, seen: W[B][6],
             cheap: W[B][0].filter(([p]) => p * 1.05 < sell * 0.95) };
         }
@@ -738,10 +723,7 @@
   function aFiltered() {
     const d = cache[S.dc]; if (!d || !d.arb) return [];
     const home = curWorld(), freshCut = Date.now() - 3 * 86400000;
-    const wdc = worldDc(d);
-    const buy = S.aBuy === 'same' ? S.dc : S.aBuy;
-    const buyOk = dc => buy === 'all' || dc === buy;
-    const rows = d.arb.filter(x => !ARB_BLOCK.has(x[0])).map(x => arbEval(x, home, wdc, buyOk)).filter(x => x &&
+    const rows = d.arb.filter(x => !ARB_BLOCK.has(x[0])).map(x => arbEval(x, home)).filter(x => x &&
       x.profit >= S.aMin && x.vel >= S.aVel && (!S.outOnly || x.homeOnSale === 0) &&
       (!S.fresh || (x.seen || 0) >= freshCut));
     const key = { daily: x => -x.daily, profit: x => -x.profit, ratio: x => -x.ratio, vel: x => -x.vel }[S.aSort];
@@ -755,7 +737,6 @@
       x.hq ? '<span class="b hq">HQ</span>' : '',
       x.homeOnSale === 0 ? `<span class="b scarce">${esc(x.home)} 没人卖</span>`
         : stock > 7 ? `<span class="b old">竞争大（${fmt(x.homeOnSale)} 个在卖）</span>` : '',
-      x.srcDc && x.srcDc !== S.dc ? `<span class="b book">要超域旅行</span>` : '',
       old ? `<span class="b old">挂单 ${ago(x.seen)}</span>` : '',
       x.ratio > 3 ? '<span class="b old">差价很大，先确认</span>' : '',
     ].join('');
@@ -767,7 +748,7 @@
         </div>
         <div class="profit"><div class="v">+${fmt(x.profit)}</div><div class="l">每个赚</div></div>
       </div>
-      <div class="route"><b>${esc(x.src)}</b>${x.srcDc && x.srcDc !== S.dc ? `（${esc(x.srcDc)}）` : ''} 买 ${fmt(x.buy)} <span class="arrow">→</span> <b>${esc(x.home)}</b> 卖 ${fmt(x.sell)}</div>
+      <div class="route"><b>${esc(x.src)}</b> 买 ${fmt(x.buy)} <span class="arrow">→</span> <b>${esc(x.home)}</b> 卖 ${fmt(x.sell)}</div>
       <div class="line"><span>利润率 <b>${pct(x.ratio)}</b> · 每天 <b>${num(x.vel)}</b> 个 · 便宜货 <b>${fmt(x.units)}${x.cheap.length >= 5 ? '+' : ''}</b> 个 · ${ago(x.last)}成交</span></div>
     </article>`;
   }
@@ -780,7 +761,7 @@
     const g = S.mode === 'gather', a = S.mode === 'arb';
     const rows = a ? aFiltered() : g ? gFiltered() : filtered();
     const w = curWorld();
-    $('count').textContent = `${S.dc}${w ? ' · ' + w : ''}：找到 ${rows.length} ${a ? '样值得搬的东西' : g ? '种采集物' : '个配方'}`;
+    $('count').textContent = `${w || '全服'}：找到 ${rows.length} ${a ? '样值得搬的东西' : g ? '种采集物' : '个配方'}`;
     $('gen').textContent = `数据生成于 ${ago(d.generated)}`;
     const empty = a
       ? (d.arb ? '这个条件下暂时没有值得搬的东西，试试放宽“每个至少赚”或“每天卖出”的条件。' : '这份数据还没有搬砖信息，等下一次自动更新后就有了。')
@@ -790,20 +771,20 @@
     shownRows = rows;
     $('list').innerHTML = rows.length
       ? rows.slice(0, S.shown).map(a ? aCard : g ? gCard : card).join('')
-      : `<div class="empty">${empty}${w ? '<br>也可能是 ' + esc(w) + ' 最近这些东西没什么人买，可以切回“整个大区”看看。' : ''}</div>`;
+      : `<div class="empty">${empty}${w ? '<br>也可能是 ' + esc(w) + ' 最近这些东西没什么人买，可以切回“全服”看看。' : ''}</div>`;
     $('more').hidden = rows.length <= S.shown;
     $('more').textContent = `显示更多（还有 ${Math.max(0, rows.length - S.shown)} 个）`;
   }
 
   // ---------- 购物清单 ----------
-  // 打开时直接向 Universalis 实时查四个大区的挂单（不用网站 6 小时一次的数据），再排路线。
+  // 打开时直接向 Universalis 实时查全服 28 个服的挂单（不用网站 6 小时一次的数据），再排路线。
   // 游戏里买挂单必须整单买走，买家另付 5% 税，这两点都算进去了。
   const SHOP_TIMES = [1, 3, 5, 10];
   const TOL = 1.2; // “少跑路”：比最便宜多花不超过 20%，就尽量在同一个服买齐
-  const shop = { row: null, times: store.get('shopTimes', 1), dc: null, mode: store.get('shopMode', 'few'), data: {}, ban: {}, err: {} };
+  const shop = { row: null, times: store.get('shopTimes', 1), dc: DATA, mode: store.get('shopMode', 'few'), data: {}, ban: {}, err: {} };
 
-  async function shopFetch(dc, ids) {
-    const url = 'https://universalis.app/api/v2/' + encodeURIComponent(dc) + '/' + ids.join(',') + '?listings=80&entries=0';
+  async function shopFetch(ids) {
+    const url = 'https://universalis.app/api/v2/' + encodeURIComponent('中国') + '/' + ids.join(',') + '?listings=300&entries=0'; // 28 个服加起来，拿多一点才能看到小单
     const r = await fetch(url);
     if (!r.ok) throw new Error('查询失败（' + r.status + '）');
     const j = await r.json();
@@ -842,7 +823,7 @@
   }
   const sum = ls => ls.reduce((a, l) => a + l.cost, 0);
 
-  // 给一个大区排路线。mode: cheap = 最省钱（可以拆到几个服买）；few = 少跑几个服
+  // 排路线。mode: cheap = 最省钱（可以拆到几个服买）；few = 少跑几个服
   function plan(dc, mode) {
     const d = shop.data[dc]; if (!d) return null;
     const ban = shop.ban[dc] || {};
@@ -899,18 +880,10 @@
     const x = shop.row, body = $('shopBody');
     const nm = id => esc(names[id] || '#' + id);
     $('shopTitle').textContent = '🛒 购物清单 · ' + (names[x.item] || '#' + x.item);
-    const totals = {};
-    DCS.forEach(dc => { const p = plan(dc, 'cheap'); if (p && !p.missing.length) totals[dc] = p.total; });
-    const cheapDc = Object.keys(totals).sort((a, b) => totals[a] - totals[b])[0];
-    const opts = DCS.map(dc => {
-      const t = shop.data[dc] ? (dc in totals ? '约 ' + fmt(totals[dc]) + ' 金' : '买不齐') : shop.err[dc] ? '查询失败' : '查询中…';
-      return `<option value="${dc}"${dc === shop.dc ? ' selected' : ''}>${dc} · ${t}${dc === cheapDc ? ' ✅ 最便宜' : ''}</option>`;
-    }).join('');
-    let h = `<div class="row">${SHOP_TIMES.map(t => `<button class="chip${t === shop.times ? ' on' : ''}" data-times="${t}">做 ${t} 次</button>`).join('')}
-      <select id="shopDc" aria-label="在哪个大区买">${opts}</select></div>`;
+    let h = `<div class="row">${SHOP_TIMES.map(t => `<button class="chip${t === shop.times ? ' on' : ''}" data-times="${t}">做 ${t} 次</button>`).join('')}</div>`;
     const d = shop.data[shop.dc];
     if (!d) {
-      h += `<div class="empty">${shop.err[shop.dc] ? '查询失败：' + esc(shop.err[shop.dc]) + '，点“重新查价”再试一次' : '正在查 ' + esc(shop.dc) + ' 现在的挂单…'}</div>`;
+      h += `<div class="empty">${shop.err[shop.dc] ? '查询失败：' + esc(shop.err[shop.dc]) + '，点“重新查价”再试一次' : '正在查全服现在的挂单…'}</div>`;
       body.innerHTML = h; return;
     }
     const pf = plan(shop.dc, 'few'), pc = plan(shop.dc, 'cheap');
@@ -949,7 +922,7 @@
       h += '</div>';
     });
     if (p.missing.length) {
-      h += `<div class="warn">⚠ ${p.missing.map(m => nm(m.id)).join('、')} 在 ${esc(shop.dc)} 的挂单不够，买不齐。可以少做几次，或者自己采集 / 制作这个材料。</div>`;
+      h += `<div class="warn">⚠ ${p.missing.map(m => nm(m.id)).join('、')} 全服的挂单不够，买不齐。可以少做几次，或者自己采集 / 制作这个材料。</div>`;
     }
     const units = shop.times * x.n;
     h += `<div class="total"><span>实际要花${overCost >= 1 ? `（含多买的 ≈${fmt(overCost)}）` : ''}</span><b>${fmt(p.total)} 金</b></div>`;
@@ -965,7 +938,7 @@
     h += `<details class="help"><summary>说明</summary>
       · 价格是打开清单时实时查的，但挂单要有人看过才会更新，到了现场以游戏里为准。<br>
       · 游戏里挂单必须整单买，所以有时会比需要的多一些；已含买家 5% 税。<br>
-      · “备选”是下一个最便宜的服；整个大区都买不齐时，可以少做几次或自己采集 / 制作。<br>
+      · “备选”是下一个最便宜的服；全服都买不齐时，可以少做几次或自己采集 / 制作。<br>
       · 服的顺序按花钱多少排，实际先去哪个都行。</details>`;
     body.innerHTML = h;
   }
@@ -975,17 +948,14 @@
     shop.data = {}; shop.err = {};
     drawShop();
     const row = shop.row;
-    await Promise.all(DCS.map(async dc => {
-      try { const d = await shopFetch(dc, ids); if (shop.row === row) shop.data[dc] = d; }
-      catch (e) { if (shop.row === row) shop.err[dc] = e.message || '网络错误'; }
-      if (shop.row === row) drawShop();
-    }));
+    try { const d = await shopFetch(ids); if (shop.row === row) shop.data[DATA] = d; }
+    catch (e) { if (shop.row === row) shop.err[DATA] = e.message || '网络错误'; }
+    if (shop.row === row) drawShop();
   }
 
   $('list').addEventListener('click', e => {
     const b = e.target.closest('.shopbtn'); if (!b) return;
     shop.row = shownRows[+b.dataset.i]; shop.ban = {};
-    shop.dc = store.get('shopDc', S.dc);
     $('shopBg').hidden = false;
     shopLoad();
   });
@@ -998,9 +968,6 @@
       (b[t.dataset.gone] = b[t.dataset.gone] || []).push(t.dataset.w);
       drawShop();
     }
-  });
-  $('shopBody').addEventListener('change', e => {
-    if (e.target.id === 'shopDc') { shop.dc = e.target.value; store.set('shopDc', shop.dc); drawShop(); }
   });
   const closeShop = () => { $('shopBg').hidden = true; shop.row = null; };
   $('shopClose').onclick = closeShop;
