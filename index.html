@@ -780,7 +780,6 @@
   // 打开时直接向 Universalis 实时查全服 28 个服的挂单（不用网站 6 小时一次的数据），再排路线。
   // 游戏里买挂单必须整单买走，买家另付 5% 税，这两点都算进去了。
   const SHOP_TIMES = [1, 3, 5, 10];
-  const TOL = 1.2; // “少跑路”：比最便宜多花不超过 20%，就尽量在同一个服买齐
   const shop = { row: null, times: store.get('shopTimes', 1), dc: DATA, mode: store.get('shopMode', 'few'), data: {}, ban: {}, err: {} };
 
   async function shopFetch(ids) {
@@ -836,24 +835,45 @@
     const res = { buys: [], missing: mats.filter(m => best[m.id] == null) };
     let todo = mats.filter(m => best[m.id] != null);
     const assign = (m, ls) => ls.forEach(l => res.buys.push({ id: m.id, need: m.need, ...l }));
-    if (mode === 'few') {
-      while (todo.length) {
-        const worlds = {};
-        todo.forEach(m => {
-          const byW = {};
-          allowed(m).forEach(l => (byW[l.w] = byW[l.w] || []).push(l));
-          Object.entries(byW).forEach(([w, ls]) => {
-            const g = pick(ls, m.need);
-            if (g && sum(g) <= best[m.id] * TOL) (worlds[w] = worlds[w] || []).push([m, g]);
-          });
-        });
-        const cost = e => e[1].reduce((a, [, g]) => a + sum(g), 0);
-        const ranked = Object.entries(worlds).sort((a, b) => b[1].length - a[1].length || cost(a) - cost(b));
-        if (!ranked.length) break;
-        ranked[0][1].forEach(([m, g]) => assign(m, g));
-        const done = new Set(ranked[0][1].map(([m]) => m.id));
-        todo = todo.filter(m => !done.has(m.id));
-      }
+    if (mode === 'few' && todo.length) {
+      // 试遍“1 个服 / 2 个服 / 3 个服”的组合，看哪组服能把材料都买齐、花钱最少
+      const one = {}, byWm = {}, wset = new Set();
+      todo.forEach(m => {
+        const byW = byWm[m.id] = {};
+        allowed(m).forEach(l => (byW[l.w] = byW[l.w] || []).push(l));
+        one[m.id] = {};
+        Object.entries(byW).forEach(([w, ls]) => { const g = pick(ls, m.need); one[m.id][w] = g ? sum(g) : Infinity; });
+        // 候选服：这样材料单服买齐最便宜的前 6 个；单服都买不齐的，取货最多的前 6 个
+        const qty = w => byW[w].reduce((a, l) => a + l.q, 0);
+        Object.keys(byW).sort((a, b) => one[m.id][a] - one[m.id][b] || qty(b) - qty(a)).slice(0, 6).forEach(w => wset.add(w));
+      });
+      const W = [...wset], memo = {};
+      // 在这组服里买齐一样材料最少花多少（可以在组内几个服拆开买）
+      const costIn = (m, S) => {
+        let c = Math.min(...S.map(w => one[m.id][w] ?? Infinity));
+        if (c < Infinity) return c;
+        const k = m.id + '|' + S.join(',');
+        if (!(k in memo)) { const g = pick(S.flatMap(w => byWm[m.id][w] || []), m.need); memo[k] = g ? sum(g) : Infinity; }
+        return memo[k];
+      };
+      const score = S => { let miss = 0, c = 0; todo.forEach(m => { const v = costIn(m, S); v < Infinity ? c += v : miss++; }); return { S, miss, c }; };
+      const bestOf = k => {
+        let b = null;
+        const go = (st, S) => {
+          if (S.length === k) { const s = score(S); if (!b || s.miss < b.miss || (s.miss === b.miss && s.c < b.c)) b = s; return; }
+          for (let i = st; i < W.length; i++) go(i + 1, [...S, W[i]]);
+        };
+        go(0, []); return b;
+      };
+      const opts = [1, 2, 3].map(bestOf).filter(Boolean);
+      const top = opts[opts.length - 1];
+      // 服越少越好：少一个服只要多花不超过 10%（且能买齐的一样多），就选少的
+      const ch = opts.find(o => o.miss === top.miss && o.c <= top.c * 1.1) || top;
+      todo = todo.filter(m => {
+        const g = pick(ch.S.flatMap(w => byWm[m.id][w] || []), m.need);
+        if (g) assign(m, g);
+        return !g; // 这几个服实在买不齐的，下面去别的服补
+      });
     }
     todo.forEach(m => assign(m, pick(allowed(m), m.need)));
     res.total = sum(res.buys);
@@ -936,6 +956,7 @@
       if (k > shop.times && k <= 99) h += `<div class="sub" style="margin:4px 0 0">做 ${k} 次正好把这单${nm(worst.id)}用完。</div>`;
     }
     h += `<details class="help"><summary>说明</summary>
+      · “少跑路”最多跑 3 个服就买齐；能少跑一个服、又只多花一成以内，就选服更少的。<br>
       · 价格是打开清单时实时查的，但挂单要有人看过才会更新，到了现场以游戏里为准。<br>
       · 游戏里挂单必须整单买，所以有时会比需要的多一些；已含买家 5% 税。<br>
       · “备选”是下一个最便宜的服；全服都买不齐时，可以少做几次或自己采集 / 制作。<br>
